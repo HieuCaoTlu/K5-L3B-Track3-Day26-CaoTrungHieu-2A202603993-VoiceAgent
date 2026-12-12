@@ -26,7 +26,7 @@ Transcript mỗi phiên ghi tại `logs/transcript-<session>.jsonl`.
 | --- | --- | --- | --- |
 | STT | Gemini `gemini-2.5-flash` (`gemini_stt.py`) | `AGENT_LANGUAGE=vi` | Chỉ cần một `GEMINI_API_KEY`, hỗ trợ tiếng Việt |
 | LLM | Gemini `gemini-2.5-flash` | `temperature=0.3`, `max_tokens=300` (cấu hình chốt xem mục 4) | Model nhỏ, ra token đầu nhanh, hỗ trợ function calling |
-| TTS | Gemini TTS (model mặc định của Pipecat), giọng `Kore` | `TTS_INSTRUCTIONS` làm prompt phong cách | Streaming, cùng một key với STT và LLM |
+| TTS | Gemini TTS, giọng `Kore`. Đo số liệu mục 4 bằng `gemini-3.8-flash-lite-tts` (mặc định của Pipecat); video demo dùng `gemini-2.5-flash-preview-tts` | `TTS_MODEL`; `TTS_INSTRUCTIONS` chỉ có tác dụng với model 3.8 | Streaming, cùng một key với STT và LLM. Model 3.8 giới hạn 100 request/ngày/project kể cả Tier 1 và đã hết quota nên phải đổi model cho demo |
 | VAD / turn-taking | Silero VAD + smart-turn | `VAD_STOP_SECS`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | Giá trị khuyến nghị của Pipecat (xem mục 4) |
 | Knowledge base | `knowledge/faq.md`, 20 mục, viết cho dự án này | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm kiếm từ khoá có IDF, bỏ dấu tiếng Việt, chạy offline |
 
@@ -54,6 +54,8 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 | 2 | `KB_TOP_K=1` | 2.71 (20 câu); 2.79 (13 câu đầu) | n/a | 10 / 16 | Không hơn rõ rệt; mất 1 câu đúng so với cấu hình 1 do STT nghe khác |
 | 3 | `LLM_MODEL=gemini-3.5-flash-lite` | không đo được | n/a | n/a | Chạy hai lần đều dừng vì hết quota TTS (429) |
 
+Lưu ý: toàn bộ số liệu bảng này dùng TTS `gemini-3.8-flash-lite-tts`; video demo dùng TTS khác nên số liệu TTS không áp dụng trực tiếp cho video.
+
 Cách đo: `scripts/auto_eval.py` (giọng tổng hợp, không dùng micro), latency = STT + LLM token đầu (gồm tool
 call) + TTS âm thanh đầu, **chưa gồm VAD**. Cột "số lần bị cắt lời" không đo được bằng phương pháp này;
 `VAD_STOP_SECS` chưa được thử vì cần micro. "Đúng" là mục tài liệu đứng đầu khớp `expect` (chỉ tính câu trong
@@ -74,7 +76,7 @@ Kết luận cấu hình chốt và trade-off: chốt `LLM_MAX_TOKENS=150`, gi�
 ## 6. Reproducibility
 
 - Python 3.12.10, `pipecat-ai` 1.18.0, `pipecat-ai-prebuilt` 1.6.0.
-- Model: STT và LLM `gemini-2.5-flash`, TTS Gemini mặc định của Pipecat (nếu đổi provider thì ghi lại ở mục 2).
+- Model: STT và LLM `gemini-2.5-flash`, TTS `gemini-3.8-flash-lite-tts` (số liệu mục 4) và `gemini-2.5-flash-preview-tts` (video demo, đặt `TTS_MODEL=gemini-2.5-flash-preview-tts`). Latency TTS của hai model chưa so sánh với nhau.
 - Cài đặt: `py -3 -m venv .venv`, `python -m pip install -e ".[dev]"`, sao chép `.env.example` thành `.env`.
 - Chạy: `voice-agent run`, mở `http://localhost:7860/client`. Kiểm tra: `ruff check . && pytest -q && voice-agent eval`.
 - Phần cứng, mạng, trình duyệt, tai nghe khi đo latency: Windows 11, Python 3.12.10, gọi trực tiếp Gemini API qua `scripts/auto_eval.py`; không dùng micro, tai nghe hay trình duyệt; không ghi lại cấu hình mạng.

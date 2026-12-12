@@ -20,7 +20,7 @@ Bộ eval gồm 16 câu trong phạm vi và 4 câu ngoài phạm vi (`expect: nu
 **Phương pháp (quan trọng):** chưa đo bằng micro thật. Mỗi câu trong `eval/questions.json` được Gemini TTS
 (giọng `Puck`) đọc thành âm thanh, rồi đi qua đúng các thành phần của agent: `GeminiSTTService`
 (`gemini-2.5-flash`) → LLM `gemini-2.5-flash` + tool `search_knowledge` thật → Gemini TTS. Script:
-`scripts/auto_eval.py`, log: `logs/auto-eval-*.jsonl`. Phương pháp này **không đo** VAD, smart-turn, WebRTC
+`scripts/auto_eval.py`, log: `logs/auto-eval-*.jsonl`. Toàn bộ dùng TTS `gemini-3.8-flash-lite-tts`. Phương pháp này **không đo** VAD, smart-turn, WebRTC
 và ngắt lời. Giọng tổng hợp đọc thuật ngữ tiếng Anh theo kiểu tiếng Việt nên có thể làm STT sai nhiều hơn
 giọng người thật. Cấu hình: `LLM_MAX_TOKENS=150` (dòng 1 của bảng tuning).
 
