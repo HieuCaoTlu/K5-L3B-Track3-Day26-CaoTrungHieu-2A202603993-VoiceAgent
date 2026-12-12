@@ -87,6 +87,7 @@ Kiểm tra nhanh một câu: `voice-agent ask "câu hỏi"` → xem điểm củ
 | Anthropic làm LLM | `LLM_PROVIDER=anthropic`, `LLM_MODEL=` (để trống), `ANTHROPIC_API_KEY=...` |
 | Endpoint tương thích OpenAI (Groq, OpenRouter, Ollama local) | `LLM_BASE_URL=...`, `LLM_MODEL=...`, `OPENAI_API_KEY=<key của endpoint đó>` |
 | Deepgram STT | `STT_PROVIDER=deepgram`, `STT_MODEL=nova-3`, `DEEPGRAM_API_KEY=...` |
+| Gemini cho cả LLM, STT, TTS (một key) | `LLM_PROVIDER=google`, `STT_PROVIDER=google`, `TTS_PROVIDER=google`, `STT_MODEL=gemini-2.5-flash`, `LLM_MODEL=` và `TTS_MODEL=` để trống (dùng mặc định), `TTS_VOICE=Kore`, `GEMINI_API_KEY=...` |
 | Cartesia TTS | `TTS_PROVIDER=cartesia`, `TTS_VOICE=<voice id UUID>`, `CARTESIA_API_KEY=...` |
 
 Lưu ý: endpoint tương thích OpenAI phải hỗ trợ **function calling**, nếu không agent sẽ

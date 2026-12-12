@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from voice_agent.config import load_config
+from voice_agent.config import ConfigError, load_config
 from voice_agent.prompts import build_system_prompt
 from voice_agent.services import build_llm, build_stt, build_tts, build_vad
 from voice_agent.tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
@@ -39,6 +39,21 @@ def test_bot_module_imports():
             "DeepgramSTTService",
             "AnthropicLLMService",
             "CartesiaTTSService",
+        ),
+        (
+            {
+                "LLM_PROVIDER": "google",
+                "STT_PROVIDER": "google",
+                "TTS_PROVIDER": "google",
+                "GEMINI_API_KEY": "gm-test",
+                "LLM_MODEL": "",
+                "STT_MODEL": "",
+                "TTS_MODEL": "",
+                "TTS_VOICE": "Kore",
+            },
+            "GeminiSTTService",
+            "GoogleLLMService",
+            "GeminiTTSService",
         ),
     ],
 )
@@ -91,3 +106,41 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_google_tts_rejects_openai_voice(base_env):
+    cfg = load_config(
+        {**base_env, "TTS_PROVIDER": "google", "GEMINI_API_KEY": "gm-test", "TTS_VOICE": "marin"}
+    )
+    with pytest.raises(ConfigError, match="TTS_VOICE"):
+        cfg.validate()
+
+
+def test_google_requires_gemini_key(base_env):
+    cfg = load_config({**base_env, "LLM_PROVIDER": "google", "LLM_MODEL": ""})
+    with pytest.raises(ConfigError, match="GEMINI_API_KEY"):
+        cfg.validate()
+
+
+async def test_gemini_stt_yields_transcription(base_env):
+    from pipecat.frames.frames import ErrorFrame, TranscriptionFrame
+
+    cfg = load_config(
+        {**base_env, "STT_PROVIDER": "google", "GEMINI_API_KEY": "gm-test", "STT_MODEL": ""}
+    )
+    stt = build_stt(cfg)
+
+    async def fake(_audio):
+        return "độ trễ là gì"
+
+    stt._transcribe = fake
+    frames = [f async for f in stt.run_stt(b"wav")]
+    assert isinstance(frames[0], TranscriptionFrame)
+    assert frames[0].text == "độ trễ là gì"
+
+    async def boom(_audio):
+        raise RuntimeError("401")
+
+    stt._transcribe = boom
+    frames = [f async for f in stt.run_stt(b"wav")]
+    assert isinstance(frames[0], ErrorFrame)
