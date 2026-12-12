@@ -16,22 +16,31 @@ Mic ─► WebRTC ─► VAD ─► STT ─► LLM ◄──► search_knowledge
 Loa ◄── WebRTC ◄──────── TTS ◄──┘
 ```
 
-TODO: domain đã chọn, người dùng mục tiêu, phạm vi câu hỏi agent được trả lời.
+Domain: kiến thức nền về Voice Agent và Pipecat (STT, TTS, VAD, độ trễ, ngắt lời, grounding, tuning). Người dùng mục tiêu là học viên mới làm quen với voice agent. Agent chỉ trả lời các câu có trong `knowledge/faq.md` (20 mục); mọi câu khác bị từ chối.
+
+Transcript mỗi phiên ghi tại `logs/transcript-<session>.jsonl`.
 
 ## 2. Thành phần và cấu hình chốt
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | TODO | TODO | TODO |
-| LLM | TODO | TODO | TODO |
-| TTS | TODO | TODO | TODO |
-| VAD / turn-taking | TODO | TODO | TODO |
-| Knowledge base | TODO (số mục, nguồn) | `KB_TOP_K`, `KB_MIN_SCORE` | TODO |
+| STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Chỉ cần một API key, hỗ trợ tiếng Việt |
+| LLM | OpenAI `gpt-4.1-mini` | `temperature=0.3`, `max_tokens=300` (cấu hình chốt xem mục 4) | Model nhỏ, ra token đầu nhanh, hỗ trợ function calling |
+| TTS | OpenAI `gpt-realtime-2.1-mini`, giọng `marin` | `TTS_SPEED=1.0` | Streaming, cùng một key với STT và LLM |
+| VAD / turn-taking | Silero VAD + smart-turn | `VAD_STOP_SECS`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | Giá trị khuyến nghị của Pipecat (xem mục 4) |
+| Knowledge base | `knowledge/faq.md`, 20 mục, viết cho dự án này | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm kiếm từ khoá có IDF, bỏ dấu tiếng Việt, chạy offline |
 
 ## 3. Grounding và an toàn
 
-TODO: system prompt bắt buộc điều gì; khi nào gọi tool; xử lý `found=false`; cách tránh
-LLM trả lời ngoài tài liệu; thông tin nào không ghi vào log.
+System prompt (`src/voice_agent/prompts.py`) yêu cầu:
+
+- Với mọi câu hỏi kiến thức, phải gọi `search_knowledge` trước và chỉ dùng nội dung tool trả về.
+- Khi tool trả `found=false`, nói "Xin lỗi, mình chưa có thông tin này trong tài liệu." rồi gợi ý chủ đề khác.
+- Câu chào, cảm ơn, tạm biệt trả lời tự nhiên, không cần tool.
+- Câu mơ hồ hoặc nghe không rõ thì hỏi lại một câu ngắn.
+- Trả lời tối đa 3 câu ngắn, không markdown hay emoji vì sẽ được đọc thành tiếng.
+
+`LLM_TEMPERATURE` thấp để giảm bịa. `.env` và API key không được commit và không ghi vào log.
 
 ## 4. Thí nghiệm tuning
 

@@ -2,9 +2,9 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên và MSSV (hoặc tên nhóm): Cao Trung Hiếu - 2A202603993
+- Lớp (L3A / L3B): L3B
+- Domain đã chọn: Voice Agent và Pipecat
 
 ## Video demo
 
@@ -17,6 +17,6 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
+| Trợ lý AI dạng LLM | Hỗ trợ viết code, knowledge base, bộ câu hỏi eval và khung tài liệu. Toàn bộ số liệu latency, transcript và kết quả đánh giá bằng giọng nói do tôi tự đo. |
 
 Không dùng AI thì ghi "Không sử dụng".

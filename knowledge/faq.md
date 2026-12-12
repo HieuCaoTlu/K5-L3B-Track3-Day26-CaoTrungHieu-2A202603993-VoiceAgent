@@ -32,3 +32,33 @@ Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, ki�
 
 ## Pipecat là gì?
 Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+
+## WebRTC là gì và vì sao voice agent dùng nó?
+WebRTC là công nghệ truyền âm thanh và video thời gian thực giữa trình duyệt và máy chủ hoặc giữa hai trình duyệt. Voice agent dùng WebRTC vì độ trễ thấp và trình duyệt hỗ trợ sẵn micro và loa. Dự án này dùng SmallWebRTC, kết nối trực tiếp giữa trình duyệt và bot, không cần máy chủ trung gian.
+
+## Smart turn là gì?
+Smart turn là mô hình dự đoán người dùng đã thật sự nói xong hay chỉ đang ngập ngừng. Sau khi VAD thấy im lặng, smart turn quyết định cuối cùng. Nếu cho rằng chưa xong, bot chờ thêm thay vì trả lời ngay, giúp giảm tình trạng cắt ngang lời người dùng.
+
+## Pipeline và frame trong Pipecat là gì?
+Frame là đơn vị dữ liệu chạy trong Pipecat, ví dụ khung âm thanh, khung văn bản hoặc khung lệnh ngắt. Pipeline là danh sách các processor nối tiếp nhau, mỗi processor nhận frame, xử lý rồi chuyển frame cho processor kế tiếp.
+
+## Grounding là gì?
+Grounding là việc buộc câu trả lời dựa trên tài liệu có thật thay vì để mô hình tự đoán. Trong dự án này, agent phải gọi tool search_knowledge và chỉ dùng nội dung tool trả về. Nếu không tìm thấy, agent từ chối lịch sự thay vì bịa.
+
+## Hallucination hay bịa thông tin là gì?
+Hallucination là khi mô hình ngôn ngữ tạo ra thông tin nghe hợp lý nhưng sai hoặc không có trong tài liệu. Cách giảm là dùng grounding bằng tool, đặt nhiệt độ thấp và yêu cầu trong prompt chỉ trả lời theo tài liệu.
+
+## Nhiệt độ temperature của LLM ảnh hưởng gì?
+Temperature điều khiển mức ngẫu nhiên của câu trả lời. Giá trị thấp từ 0 đến 0.3 cho câu trả lời ổn định và bám tài liệu. Giá trị cao thì tự nhiên và đa dạng hơn nhưng dễ sáng tác thêm.
+
+## Vì sao câu trả lời của voice agent phải ngắn?
+Câu trả lời được đọc thành tiếng nên dài sẽ làm người nghe mất kiên nhẫn và tốn thời gian tổng hợp giọng nói. Vì vậy prompt giới hạn tối đa ba câu ngắn, cấm dùng markdown, emoji hay danh sách vì TTS không đọc tự nhiên các ký hiệu đó.
+
+## Tiếng vọng và tai nghe ảnh hưởng thế nào đến ngắt lời?
+Nếu bot phát ra loa và micro thu lại tiếng đó, bot có thể tưởng người dùng đang nói và tự ngắt chính mình. Dùng tai nghe giúp tránh tình trạng này khi bật ngắt lời. Ở nơi ồn, có thể tăng ngưỡng VAD confidence hoặc tắt ngắt lời.
+
+## Khi nào dùng Deepgram hoặc Cartesia thay cho OpenAI?
+Deepgram là lựa chọn cho nhận dạng giọng nói dạng streaming, thường nhanh hơn. Cartesia là lựa chọn cho tổng hợp giọng nói với voice id riêng. Dự án cho đổi nhà cung cấp chỉ bằng biến trong file env, nhưng cần khoá API tương ứng và phải kiểm tra hỗ trợ tiếng Việt.
+
+## Điểm tối thiểu KB MIN SCORE dùng để làm gì?
+KB MIN SCORE là ngưỡng điểm từ 0 đến 1 để coi là tìm thấy mục tài liệu liên quan. Đặt cao thì agent từ chối nhiều hơn và an toàn hơn. Đặt thấp thì trả lời được nhiều câu hơn nhưng dễ lấy nhầm mục.

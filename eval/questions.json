@@ -7,6 +7,16 @@
   {"question": "do tre cua voice agent", "expect": "Độ trễ latency trong voice agent là gì?"},
   {"question": "cách giảm độ trễ cho bot", "expect": "Làm sao để giảm độ trễ?"},
   {"question": "ngắt lời bot khi nó đang nói", "expect": "Barge-in hay ngắt lời là gì?"},
+  {"question": "WebRTC dùng để làm gì", "expect": "WebRTC là gì và vì sao voice agent dùng nó?"},
+  {"question": "mô hình đoán người dùng nói xong chưa", "expect": "Smart turn là gì?"},
+  {"question": "frame trong pipecat là gì", "expect": "Pipeline và frame trong Pipecat là gì?"},
+  {"question": "grounding nghĩa là gì", "expect": "Grounding là gì?"},
+  {"question": "mô hình bịa thông tin thì sao", "expect": "Hallucination hay bịa thông tin là gì?"},
+  {"question": "temperature cao thấp khác gì nhau", "expect": "Nhiệt độ temperature của LLM ảnh hưởng gì?"},
+  {"question": "tại sao bot trả lời phải ngắn", "expect": "Vì sao câu trả lời của voice agent phải ngắn?"},
+  {"question": "bot tự ngắt lời mình vì tiếng loa", "expect": "Tiếng vọng và tai nghe ảnh hưởng thế nào đến ngắt lời?"},
   {"question": "giá vàng hôm nay bao nhiêu", "expect": null},
-  {"question": "thời tiết Hà Nội ngày mai", "expect": null}
+  {"question": "thời tiết Hà Nội ngày mai", "expect": null},
+  {"question": "kết quả trận bóng đá tối qua", "expect": null},
+  {"question": "công thức nấu phở bò", "expect": null}
 ]
