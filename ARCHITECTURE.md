@@ -49,23 +49,27 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`.env.example`, `VAD_STOP_SECS=0.2`) | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
+| 1 | `VAD_STOP_SECS=0.6` | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
+| 2 | `VAD_STOP_SECS=1.0` | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
+| 3 | `LLM_MAX_TOKENS=150` (giữ `VAD_STOP_SECS` tốt nhất ở trên) | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
 
-Kết luận cấu hình chốt và trade-off: TODO
+Kết luận cấu hình chốt và trade-off: TODO(viết sau khi có số đo)
 
 ## 5. Failure policy
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | TODO | TODO |
-| Provider lỗi 401/429/timeout | TODO | TODO |
-| Người dùng im lặng lâu | TODO | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Retrieval offline: 4/4 câu ngoài phạm vi trả `found=false`. Bằng giọng nói: TODO(đo) |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong prompt) | TODO(đo) |
+| Người dùng ngắt lời | Bot dừng phát ngay và nghe câu mới (`ALLOW_INTERRUPTIONS=true`) | TODO(đo) |
+| Provider lỗi 401/429/timeout | Báo lỗi rõ trong log; `voice-agent check --online` phát hiện key sai trước khi chạy | TODO(đo) |
+| Người dùng im lặng lâu | Bot chờ, không tự nói; chưa có xử lý idle (bài nâng cao D) | TODO(đo) |
 
 ## 6. Reproducibility
 
-TODO: phiên bản Python, `pipecat-ai`, model, lệnh chạy, phần cứng/mạng khi đo latency.
+- Python 3.12.10, `pipecat-ai` 1.18.0, `pipecat-ai-prebuilt` 1.6.0.
+- Model: STT `gpt-4o-transcribe`, LLM `gpt-4.1-mini`, TTS `gpt-realtime-2.1-mini` (nếu đổi provider thì ghi lại ở mục 2).
+- Cài đặt: `py -3 -m venv .venv`, `python -m pip install -e ".[dev]"`, sao chép `.env.example` thành `.env`.
+- Chạy: `voice-agent run`, mở `http://localhost:7860/client`. Kiểm tra: `ruff check . && pytest -q && voice-agent eval`.
+- Phần cứng, mạng, trình duyệt, tai nghe khi đo latency: TODO(đo)
