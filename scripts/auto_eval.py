@@ -3,7 +3,8 @@
 Dùng cùng prompt, tool, knowledge base và các model như pipeline thật. Không đo VAD, smart-turn,
 WebRTC và ngắt lời (cần micro). Kết quả ghi ra logs/auto-eval-<tên>.jsonl.
 
-    python scripts/auto_eval.py --name baseline [--llm-model M] [--max-tokens N] [--top-k K] [--limit N]
+    python scripts/auto_eval.py --name baseline [--llm-model M] [--max-tokens N]
+        [--top-k K] [--limit N]
 """
 
 from __future__ import annotations
