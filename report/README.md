@@ -17,6 +17,6 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| Trợ lý AI dạng LLM | Hỗ trợ viết code, knowledge base, bộ câu hỏi eval và khung tài liệu. Toàn bộ số liệu latency, transcript và kết quả đánh giá bằng giọng nói do tôi tự đo. |
+| Trợ lý AI dạng LLM | Hỗ trợ viết code, knowledge base, bộ câu hỏi eval và khung tài liệu. Số liệu latency và kết quả end-to-end do script `scripts/auto_eval.py` đo thật (giọng tổng hợp, không dùng micro, không đo VAD và ngắt lời); cách đo ghi trong `docs/EVALUATION.md` và `ARCHITECTURE.md` mục 4. |
 
 Không dùng AI thì ghi "Không sử dụng".

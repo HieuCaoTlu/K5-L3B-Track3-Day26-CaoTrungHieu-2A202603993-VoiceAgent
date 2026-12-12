@@ -1,7 +1,7 @@
 # Voice Agent Architecture Record
 
 Team cập nhật tài liệu này cùng source. Ghi quyết định kiểm chứng được (số liệu, file, lệnh),
-không ghi API key. `voice-agent submission-check` fail nếu còn chữ `TODO`.
+không ghi API key. `voice-agent submission-check` fail nếu còn từ khoá chưa hoàn thiện.
 
 > 👀 Xem bài mẫu đã điền đầy đủ, có sơ đồ và biểu đồ: [`ARCHITECTURE.example.md`](docs/examples/ARCHITECTURE.example.md)
 
@@ -49,22 +49,27 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`, `VAD_STOP_SECS=0.2`) | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
-| 1 | `VAD_STOP_SECS=0.6` | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
-| 2 | `VAD_STOP_SECS=1.0` | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
-| 3 | `LLM_MAX_TOKENS=150` (giữ `VAD_STOP_SECS` tốt nhất ở trên) | TODO(đo) | TODO(đo) | TODO(đo) | TODO(đo) |
+| 0 | Baseline (`.env.example`, `LLM_MAX_TOKENS=300`, `KB_TOP_K=3`) | 3.00 (13 câu) | n/a | 9 / 13 | Chỉ đo được 13/20 câu do hết quota TTS |
+| 1 | `LLM_MAX_TOKENS=150` | 2.78 (20 câu); 2.72 (13 câu đầu) | n/a | 11 / 16 | Nhanh nhất trên cùng 13 câu. Câu trả lời tối đa 3 câu nên không bị cắt |
+| 2 | `KB_TOP_K=1` | 2.71 (20 câu); 2.79 (13 câu đầu) | n/a | 10 / 16 | Không hơn rõ rệt; mất 1 câu đúng so với cấu hình 1 do STT nghe khác |
+| 3 | `LLM_MODEL=gemini-3.5-flash-lite` | không đo được | n/a | n/a | Chạy hai lần đều dừng vì hết quota TTS (429) |
 
-Kết luận cấu hình chốt và trade-off: TODO(viết sau khi có số đo)
+Cách đo: `scripts/auto_eval.py` (giọng tổng hợp, không dùng micro), latency = STT + LLM token đầu (gồm tool
+call) + TTS âm thanh đầu, **chưa gồm VAD**. Cột "số lần bị cắt lời" không đo được bằng phương pháp này;
+`VAD_STOP_SECS` chưa được thử vì cần micro. "Đúng" là mục tài liệu đứng đầu khớp `expect` (chỉ tính câu trong
+phạm vi; baseline 13 câu đầu đều trong phạm vi).
+
+Kết luận cấu hình chốt và trade-off: chốt `LLM_MAX_TOKENS=150`, giữ `KB_TOP_K=3`. Chênh lệch giữa các cấu hình nhỏ (dưới 0.3 giây, mẫu 13–20 câu, một lần đo) nên chỉ là xu hướng, không phải kết luận chắc chắn. Độ trễ chủ yếu do STT (khoảng 1.1 giây) và LLM (khoảng 1.0 giây); sai sót chủ yếu đến từ STT chứ không phải retrieval. Trade-off: token ngắn hơn làm câu trả lời bị giới hạn nhưng prompt đã yêu cầu tối đa 3 câu.
 
 ## 5. Failure policy
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Retrieval offline: 4/4 câu ngoài phạm vi trả `found=false`. Bằng giọng nói: TODO(đo) |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong prompt) | TODO(đo) |
-| Người dùng ngắt lời | Bot dừng phát ngay và nghe câu mới (`ALLOW_INTERRUPTIONS=true`) | TODO(đo) |
-| Provider lỗi 401/429/timeout | Báo lỗi rõ trong log; `voice-agent check --online` phát hiện key sai trước khi chạy | TODO(đo) |
-| Người dùng im lặng lâu | Bot chờ, không tự nói; chưa có xử lý idle (bài nâng cao D) | TODO(đo) |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | 4/4 câu ngoài phạm vi bị từ chối đúng (đo tự động, giọng tổng hợp) |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong prompt) | Có kiểm tra, **chưa đạt**: 3/5 câu nghe sai bot không hỏi lại mà trả lời xã giao (xem `docs/EVALUATION.md` mục 4) |
+| Người dùng ngắt lời | Bot dừng phát ngay và nghe câu mới (`ALLOW_INTERRUPTIONS=true`) | Chưa kiểm tra (cần micro) |
+| Provider lỗi 401/429/timeout | Báo lỗi rõ trong log; `voice-agent check --online` phát hiện key sai trước khi chạy | Gặp 429 thật ở Gemini TTS khi đo; script retry 8 lần vẫn thất bại. Pipeline thật chưa kiểm tra |
+| Người dùng im lặng lâu | Bot chờ, không tự nói; chưa có xử lý idle (bài nâng cao D) | Chưa kiểm tra (cần micro) |
 
 ## 6. Reproducibility
 
@@ -72,4 +77,4 @@ Kết luận cấu hình chốt và trade-off: TODO(viết sau khi có số đo)
 - Model: STT và LLM `gemini-2.5-flash`, TTS Gemini mặc định của Pipecat (nếu đổi provider thì ghi lại ở mục 2).
 - Cài đặt: `py -3 -m venv .venv`, `python -m pip install -e ".[dev]"`, sao chép `.env.example` thành `.env`.
 - Chạy: `voice-agent run`, mở `http://localhost:7860/client`. Kiểm tra: `ruff check . && pytest -q && voice-agent eval`.
-- Phần cứng, mạng, trình duyệt, tai nghe khi đo latency: TODO(đo)
+- Phần cứng, mạng, trình duyệt, tai nghe khi đo latency: Windows 11, Python 3.12.10, gọi trực tiếp Gemini API qua `scripts/auto_eval.py`; không dùng micro, tai nghe hay trình duyệt; không ghi lại cấu hình mạng.
