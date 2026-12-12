@@ -44,7 +44,7 @@ def test_secret_patterns_catch_real_looking_keys(text):
 
 def test_env_example_has_no_real_key():
     content = (ROOT / ".env.example").read_text(encoding="utf-8")
-    assert "OPENAI_API_KEY=sk-replace_me" in content
+    assert "GEMINI_API_KEY=replace_me" in content
     for pattern in SECRET_PATTERNS:
         assert not pattern.search(content)
 

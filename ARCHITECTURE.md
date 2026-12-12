@@ -24,9 +24,9 @@ Transcript mỗi phiên ghi tại `logs/transcript-<session>.jsonl`.
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Chỉ cần một API key, hỗ trợ tiếng Việt |
-| LLM | OpenAI `gpt-4.1-mini` | `temperature=0.3`, `max_tokens=300` (cấu hình chốt xem mục 4) | Model nhỏ, ra token đầu nhanh, hỗ trợ function calling |
-| TTS | OpenAI `gpt-realtime-2.1-mini`, giọng `marin` | `TTS_SPEED=1.0` | Streaming, cùng một key với STT và LLM |
+| STT | Gemini `gemini-2.5-flash` (`gemini_stt.py`) | `AGENT_LANGUAGE=vi` | Chỉ cần một `GEMINI_API_KEY`, hỗ trợ tiếng Việt |
+| LLM | Gemini `gemini-2.5-flash` | `temperature=0.3`, `max_tokens=300` (cấu hình chốt xem mục 4) | Model nhỏ, ra token đầu nhanh, hỗ trợ function calling |
+| TTS | Gemini TTS (model mặc định của Pipecat), giọng `Kore` | `TTS_INSTRUCTIONS` làm prompt phong cách | Streaming, cùng một key với STT và LLM |
 | VAD / turn-taking | Silero VAD + smart-turn | `VAD_STOP_SECS`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | Giá trị khuyến nghị của Pipecat (xem mục 4) |
 | Knowledge base | `knowledge/faq.md`, 20 mục, viết cho dự án này | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm kiếm từ khoá có IDF, bỏ dấu tiếng Việt, chạy offline |
 
@@ -69,7 +69,7 @@ Kết luận cấu hình chốt và trade-off: TODO(viết sau khi có số đo)
 ## 6. Reproducibility
 
 - Python 3.12.10, `pipecat-ai` 1.18.0, `pipecat-ai-prebuilt` 1.6.0.
-- Model: STT `gpt-4o-transcribe`, LLM `gpt-4.1-mini`, TTS `gpt-realtime-2.1-mini` (nếu đổi provider thì ghi lại ở mục 2).
+- Model: STT và LLM `gemini-2.5-flash`, TTS Gemini mặc định của Pipecat (nếu đổi provider thì ghi lại ở mục 2).
 - Cài đặt: `py -3 -m venv .venv`, `python -m pip install -e ".[dev]"`, sao chép `.env.example` thành `.env`.
 - Chạy: `voice-agent run`, mở `http://localhost:7860/client`. Kiểm tra: `ruff check . && pytest -q && voice-agent eval`.
 - Phần cứng, mạng, trình duyệt, tai nghe khi đo latency: TODO(đo)
