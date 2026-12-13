@@ -144,3 +144,13 @@ async def test_gemini_stt_yields_transcription(base_env):
     stt._transcribe = boom
     frames = [f async for f in stt.run_stt(b"wav")]
     assert isinstance(frames[0], ErrorFrame)
+
+
+def test_stt_terms_reach_gemini_stt(base_env):
+    from voice_agent.gemini_stt import build_transcribe_prompt
+
+    env = base_env | {"STT_PROVIDER": "google", "GEMINI_API_KEY": "gm-test", "STT_TERMS": "Pipecat"}
+    stt = build_stt(load_config(env))
+    assert stt._terms == "Pipecat"
+    assert "Pipecat" in build_transcribe_prompt("vi", stt._terms)
+    assert "thuật ngữ" not in build_transcribe_prompt("vi")

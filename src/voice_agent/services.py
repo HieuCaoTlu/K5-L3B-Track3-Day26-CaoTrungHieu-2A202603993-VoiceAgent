@@ -47,6 +47,7 @@ def build_stt(cfg: AgentConfig):
 
         return GeminiSTTService(
             api_key=cfg.api_key("google"),
+            terms=cfg.stt_terms,
             settings=GeminiSTTService.Settings(
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),

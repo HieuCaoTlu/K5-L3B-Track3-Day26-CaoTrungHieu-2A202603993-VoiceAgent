@@ -153,6 +153,7 @@ async def main() -> None:
     ap.add_argument("--top-k", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--user-voice", default="Puck")
+    ap.add_argument("--no-tts", action="store_true", help="không đo TTS (tiết kiệm quota)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -170,6 +171,7 @@ async def main() -> None:
     client = genai.Client(api_key=cfg.api_key("google"), http_options=gemini_api_http_options(None))
     stt = GeminiSTTService(
         api_key=cfg.api_key("google"),
+        terms=cfg.stt_terms,
         settings=GeminiSTTService.Settings(model=cfg.model_for("stt"), language="vi"),
     )
     cases = load_cases(PROJECT_ROOT / "eval" / "questions.json")
@@ -187,7 +189,7 @@ async def main() -> None:
             stt_s = time.perf_counter() - t0
             llm = await ask_llm(client, cfg, kb, system, heard)
             tts_s = 0.0
-            if llm["answer"]:
+            if llm["answer"] and not args.no_tts:
                 _, tts_s = await synth(client, llm["answer"], cfg.tts_voice)
             row = {
                 "n": i,

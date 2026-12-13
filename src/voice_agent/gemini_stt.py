@@ -18,6 +18,16 @@ TRANSCRIBE_PROMPT = (
     "Chỉ trả về nội dung lời nói, không giải thích. Nếu không có lời nói thì trả về chuỗi rỗng."
 )
 
+TERMS_PROMPT = (
+    " Người nói có thể dùng các thuật ngữ sau, hãy viết đúng chính tả khi nghe thấy, "
+    "không tự thêm nếu không nghe thấy: {terms}."
+)
+
+
+def build_transcribe_prompt(language: str, terms: str = "") -> str:
+    prompt = TRANSCRIBE_PROMPT.format(language=language)
+    return prompt + TERMS_PROMPT.format(terms=terms) if terms else prompt
+
 
 @dataclass
 class GeminiSTTSettings(STTSettings):
@@ -28,7 +38,9 @@ class GeminiSTTService(SegmentedSTTService):
     Settings = GeminiSTTSettings
     _settings: Settings
 
-    def __init__(self, *, api_key: str, settings: Settings | None = None, **kwargs):
+    def __init__(
+        self, *, api_key: str, settings: Settings | None = None, terms: str = "", **kwargs
+    ):
         from google import genai
 
         defaults = self.Settings(model=None, language=None)
@@ -36,6 +48,7 @@ class GeminiSTTService(SegmentedSTTService):
             defaults.apply_update(settings)
         super().__init__(settings=defaults, **kwargs)
         self._client = genai.Client(api_key=api_key)
+        self._terms = terms
 
     def can_generate_metrics(self) -> bool:
         return True
@@ -49,7 +62,7 @@ class GeminiSTTService(SegmentedSTTService):
             model=self._settings.model,
             contents=[
                 types.Part.from_bytes(data=audio, mime_type="audio/wav"),
-                TRANSCRIBE_PROMPT.format(language=code),
+                build_transcribe_prompt(code, self._terms),
             ],
             config=types.GenerateContentConfig(temperature=0.0),
         )

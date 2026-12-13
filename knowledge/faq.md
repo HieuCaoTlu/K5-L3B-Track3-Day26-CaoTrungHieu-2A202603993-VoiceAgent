@@ -1,4 +1,4 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Knowledge base — Voice Agent và Pipecat
 
 Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
 Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
